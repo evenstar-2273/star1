@@ -1,0 +1,27 @@
+<view class="container">
+  <view class="title">时间累加计算器</view>
+
+  <!-- 输入区域 -->
+  <view class="input-group">
+    <view class="input-item">
+      <label>小时</label>
+      <input type="number" bindinput="onHourInput" placeholder="请输入小时" value="{{hour}}"/>
+    </view>
+    <view class="input-item">
+      <label>分钟</label>
+      <input type="number" bindinput="onMinuteInput" placeholder="请输入分钟" value="{{minute}}"/>
+    </view>
+  </view>
+
+  <!-- 按钮区域 -->
+  <view class="btn-group">
+    <button type="primary" bindtap="handleAdd">累加</button>
+    <button type="warn" bindtap="handleClear">清空</button>
+  </view>
+
+  <!-- 结果展示区域 -->
+  <view class="result-group">
+    <view class="result-item">累加次数：<text class="num">{{addCount}}</text></view>
+    <view class="result-item">总时间：<text class="num">{{totalHour}}</text> 小时 <text class="num">{{totalMinute}}</text> 分钟</view>
+  </view>
+</view>

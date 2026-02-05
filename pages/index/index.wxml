@@ -1,0 +1,124 @@
+<view class="container" bind:tap="hideMenu">
+  <view wx:if="{{!isDay}}" class="night-overlay"></view>
+  <view class="header px-40">
+    <view class="more_search">
+      <view class="header-icons">
+        <view class="more" catchtap="toggleMenu">
+          <image src="{{isDay ? '/images/category.png' : '/images/category-night.png'}}" style="width: 50rpx; height: 50rpx;" mode="aspectFit" />
+        </view>
+        <!-- <view class="search" bind:tap="change" bind:longpress="openPwdModal">
+          <image src="{{isDay ? '/images/search.png' : '/images/search-night.png'}}" style="width: 50rpx; height: 50rpx;" mode="aspectFit" />
+        </view> -->
+      </view>
+      <!-- 下拉菜单（相对 container 定位，不偏移） -->
+      <view class="menu-container" wx:if="{{showMenu}}">
+          <view class="menu {{isDay ? 'menu-day' : 'menu-night'}}">
+            <view class="menu-item" bindtap="navigateToSearch">
+            <image style="height: 36rpx;width: 36rpx;margin-right:3rpx;" src="/images/img/time.png"  />
+              <text class="menu-text">工时计算(9:00)</text>
+            </view>
+            <view class="menu-item" bindtap="navigateToWorkTime">
+              <image style="height: 36rpx;width: 36rpx;margin-right:3rpx;" src="/images/img/time2.png"  />
+              <text class="menu-text">工时计算(8:30)</text>
+            </view>
+            <!-- <view class="menu-item" bindtap="navigateToMusic">
+              <image style="height: 36rpx;width: 36rpx;margin-right:3rpx;" src="/images/img/music.png"  />
+              <text class="menu-text">音乐搜索</text>
+            </view> -->
+          </view>
+        </view>
+
+      
+    </view>
+  </view>
+  <!-- 中间实时天气 -->
+  <view class="nowWeater">
+  <!-- 夜晚星星 -->
+    <image wx:if="{{!isDay}}" class="starFixd" src="/images/star.png" mode="aspectFit" style="margin: auto;" />
+    <!-- 白天树叶 -->
+    <view wx:else>
+      <image class="ye1" src="/images/Group 17.png" mode="aspectFit" style="width: 60rpx; height: 60rpx;" />
+      <image class="ye2" src="/images/Group 17.png" mode="aspectFit" style="width: 60rpx; height: 60rpx;" />
+    </view>
+    <view class="address {{isDay ? 'blackText' : 'whiteText'}}">
+      <view style="font-size: 42rpx;" >{{cityName}}</view>
+      <view style="font-size: 36rpx;margin-top: 30rpx;">
+        <text>{{weaterLives.weather}}</text>
+        <text style="font-size: 42rpx;margin-left: 10rpx;"></text>
+      </view>
+    </view>
+    <view class="centerIcon">
+      <image src="{{centerIcon}}" mode="aspectFit" style="width: 400rpx;height: 400rpx;"/>
+    </view>
+    <view class="wendu {{isDay ? 'blackText2' : 'whiteText'}}">
+      <text style="font-weight: 600;">{{weaterLives.temperature}}</text>
+      <text style="font-weight: 600;font-size: 46rpx;margin-left: 2rpx;">°C</text>
+    </view>
+    <!-- 今日 天气 -->
+    <view class="todayTitle {{isDay ? 'blackText' : 'whiteText'}}">
+      <text>今天</text> 
+      <text style="margin-left: 20rpx;font-weight: normal;font-size: 34rpx;">{{curentDate}}</text> 
+    </view>
+    <view class="today {{isDay ? 'blackText' : 'whiteText'}}  {{!isDay ? 'blackBk' : 'whiteBk'}}">
+      <view class="iconList">
+        <view class="iconItem" wx:for="{{todayInfo}}" wx:for-item="item" wx:key="index">
+          <image src="{{'/images/'+ item.icon + (!isDay? '-night' : '') + '.png'}}" mode="aspectFit" style="width: 56rpx;height: 56rpx;opacity: 0.9;"/>
+          <view class="infoValue {{isDay ? 'lightText' : 'nightText'}}">{{item.value}}</view>
+          <view class="infoTitle {{isDay ? 'blackText' : 'whiteText'}}">{{item.title}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 未来天气 -->
+    <view class="feture {{isDay ? 'blackText' : 'whiteText'}}">
+      <view class="weaterItem {{!isDay ? 'blackBk' : 'whiteBk'}}" wx:for="{{weaterList}}" wx:key="index">
+        <view class="date" style="white-space: nowrap;">
+          <text>{{item.date}}</text>
+          <text style="font-size: 24rpx;">({{item.week}})</text>
+        </view>
+        <image src="{{'/images/'+ item.icon + '.png'}}" mode="aspectFit" style="width: 62rpx;height: 62rpx;"/>
+        <view class="font-28">{{item.nighttemp}}-{{item.daytemp}}°C</view>
+        <view class="font-28 nowrap">{{item.dayweather == item.nightweather ? item.dayweather:item.dayweather +'转'+ item.nightweather}}</view>
+      </view>
+    </view>
+  </view>
+ <!-- 密码弹窗 Overlay -->
+ <van-overlay 
+    show="{{ showPwdModal }}" 
+    bind:click="closePwdModal"
+    z-index="999"
+  >
+    <view class="pwd-modal-wrapper" catch:tap="noop">
+      <!-- 弹窗标题 -->
+      <view class="pwd-modal-title">输入密码</view>
+      
+      <!-- 密码输入区域 -->
+      <view 
+        class="pwd-input-wrap" 
+        catch:tap="focusPwdInput"
+      >
+        <input 
+          class="real-pwd-input"
+          type="number"
+          maxlength="4"
+          value="{{ password }}"
+          bindinput="onPwdInput"
+          focus="{{ inputFocus }}"
+          bindblur="onPwdBlur"
+        />
+        
+        <view class="pwd-box-list">
+          <view class="pwd-box {{ pwdArr[0] ? 'active' : '' }}">{{ pwdArr[0] ? '●' : '' }}</view>
+          <view class="pwd-box {{ pwdArr[1] ? 'active' : '' }}">{{ pwdArr[1] ? '●' : '' }}</view>
+          <view class="pwd-box {{ pwdArr[2] ? 'active' : '' }}">{{ pwdArr[2] ? '●' : '' }}</view>
+          <view class="pwd-box {{ pwdArr[3] ? 'active' : '' }}">{{ pwdArr[3] ? '●' : '' }}</view>
+        </view>
+      </view>
+
+      <!-- 仅保留清空按钮，居中布局 -->
+      <view class="pwd-modal-btn-wrap">
+        <button bindtap="clearPwd" class="clear-btn">清空密码</button>
+      </view>
+    </view>
+  </van-overlay>
+</view>

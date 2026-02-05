@@ -1,0 +1,537 @@
+/* ========== 全局 ========== */
+page {
+  background: linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%);
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+.container {
+  padding: 26rpx;
+  padding-bottom: env(safe-area-inset-bottom, 26rpx);
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* ========== 规则提示 ========== */
+.rule-tip {
+  background: linear-gradient(135deg, #fef9e7 0%, #fef5e7 100%);
+  border-left: 6rpx solid #f39c12;
+  border-radius: 12rpx;
+  padding: 22rpx 24rpx;
+  margin-bottom: 22rpx;
+  font-size: 24rpx;
+  color: #7d6608;
+  line-height: 1.6;
+  box-shadow: 0 4rpx 16rpx rgba(243, 156, 18, 0.08);
+}
+
+/* ========== 导入按钮 ========== */
+.import-btn-wrap {
+  margin-bottom: 22rpx;
+}
+.import-btn {
+  width: 100%;
+  height: 80rpx;
+  line-height: 80rpx;
+  font-size: 30rpx;
+  font-weight: 500;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+  border-radius: 16rpx;
+  border: none;
+  box-shadow: 0 8rpx 24rpx rgba(102, 126, 234, 0.35);
+}
+
+/* ========== 工时卡片区（高度由 JS 根据可视区域动态设置） ========== */
+.work-days-container {
+  overflow-y: auto;
+  margin-bottom: 18rpx;
+  border-radius: 16rpx;
+  background: #fff;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.04);
+  box-sizing: border-box;
+}
+.work-days {
+  padding: 20rpx;
+  box-sizing: border-box;
+}
+.work-days-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  color: #94a3b8;
+  box-sizing: border-box;
+}
+.day-item {
+  display: flex;
+  align-items: center;
+  padding: 18rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+.day-item:last-child {
+  border-bottom: none;
+}
+.day-label {
+  width: 190rpx;
+  font-size: 26rpx;
+  color: #64748b;
+  flex-shrink: 0;
+  font-weight: 500;
+  white-space: pre-line;
+}
+.time-pickers {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+.time-picker { flex: 1; }
+.picker-input {
+  height: 72rpx;
+  line-height: 72rpx;
+  border: 2rpx solid #e2e8f0;
+  border-radius: 12rpx;
+  padding: 0 24rpx;
+  font-size: 28rpx;
+  box-sizing: border-box;
+  color: #334155;
+  background: #f8fafc;
+  transition: all 0.2s;
+}
+.picker-input:active {
+  border-color: #667eea;
+  background: #fff;
+}
+.separator {
+  font-size: 24rpx;
+  color: #cbd5e1;
+  font-weight: 300;
+}
+.day-delete {
+  flex-shrink: 0;
+  width: 40rpx;
+  height: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  line-height: 1;
+  text-align: center;
+  color: #94a3b8;
+  margin-left: 16rpx;
+  padding: 0;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2rpx solid #cbd5e1;
+}
+.day-delete:active {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.08);
+  border-color: #f87171;
+}
+
+/* ========== 添加工时行 ========== */
+.add-btn-wrap {
+  margin-bottom: 20rpx;
+}
+.add-btn {
+  width: 100%;
+  height: 72rpx;
+  line-height: 72rpx;
+  font-size: 28rpx;
+  background: #fff;
+  color: #667eea;
+  border: 2rpx dashed #c7d2fe;
+  border-radius: 16rpx;
+}
+
+/* ========== 统计区 ========== */
+.overtime-info {
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 20rpx 24rpx;
+  margin-bottom: 16rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+}
+.overtime-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12rpx 0;
+}
+.overtime-item:first-child { padding-top: 0; }
+.overtime-item:last-child { padding-bottom: 0; }
+.info-label {
+  font-size: 26rpx;
+  color: #64748b;
+}
+.info-value {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #334155;
+}
+.info-value.deduct {
+  color: #ef4444;
+}
+
+/* ========== 总工时 ========== */
+.result {
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 22rpx 24rpx;
+  margin-bottom: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+}
+.result-label {
+  font-size: 26rpx;
+  color: #64748b;
+  margin-right: 16rpx;
+  white-space: nowrap;
+}
+.result-value {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #10b981;
+}
+
+/* ========== 总差值 ========== */
+.total-diff-wrap {
+  background: #fff;
+  border-radius: 12rpx;
+  padding: 22rpx 24rpx;
+  margin-bottom: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+}
+.total-diff-label {
+  font-size: 26rpx;
+  color: #64748b;
+  margin-right: 16rpx;
+}
+.total-diff-text {
+  font-size: 30rpx;
+  font-weight: 600;
+}
+.total-diff-wrap .text-surplus { color: #10b981 !important; }
+.total-diff-wrap .text-deficit { color: #ef4444 !important; }
+.total-diff-wrap .text-equal { color: #94a3b8 !important; }
+.total-diff-wrap .total-diff-minutes { color: #d4a574 !important; }
+
+/* ========== 操作按钮组 ========== */
+.btn-group {
+  display: flex;
+  gap: 18rpx;
+}
+.calc-btn, .detail-btn, .export-btn, .clear-btn {
+  flex: 1;
+  height: 78rpx;
+  line-height: 78rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+  border-radius: 12rpx;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.calc-btn {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+  color: #fff;
+}
+.detail-btn {
+  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  color: #fff;
+}
+.export-btn {
+  background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+  color: #fff;
+}
+.clear-btn {
+  background: #fff;
+  color: #ef4444;
+  border: 2rpx solid #fecaca;
+}
+.btn-hover { opacity: 0.9; }
+
+/* ========== 弹窗 ========== */
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: rgba(15, 23, 42, 0.5);
+  backdrop-filter: blur(4rpx);
+  z-index: 999;
+}
+.modal-container {
+  position: fixed;
+  top: 48rpx;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: #fff;
+  border-radius: 32rpx 32rpx 0 0;
+  box-shadow: 0 -8rpx 40rpx rgba(0, 0, 0, 0.08);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20rpx 24rpx;
+  border-bottom: 1rpx solid #f1f5f9;
+  flex-shrink: 0;
+}
+.modal-title {
+  font-size: 34rpx;
+  font-weight: 600;
+  color: #1e293b;
+}
+.popDetailTopIcon {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+.modal-close {
+  width: 64rpx;
+  height: 64rpx;
+  line-height: 64rpx;
+  text-align: center;
+  font-size: 36rpx;
+  color: #64748b;
+  background: #f8fafc;
+  border: none;
+  padding: 0;
+  margin: 0;
+  border-radius: 12rpx;
+  margin-left: 16rpx;
+}
+.modal-close:active {
+  background: #e2e8f0;
+}
+.modal-content {
+  flex: 1;
+  overflow: hidden;
+}
+.detail-list {
+  height: 100%;
+  width: 100%;
+  padding: 16rpx;
+  box-sizing: border-box;
+}
+.detail-item {
+  background: #f8fafc;
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+  margin-bottom: 12rpx;
+  font-size: 26rpx;
+  color: #475569;
+  line-height: 1.6;
+  border: 1rpx solid #f1f5f9;
+}
+.detail-row {
+  margin-bottom: 4rpx;
+}
+.detail-row:last-child {
+  margin-bottom: 0;
+}
+.remark-bold {
+  font-weight: bold;
+  color: #475569;
+}
+.detail-row-time {
+  font-weight: 600;
+}
+.detail-divider {
+  display: none;
+}
+.sumDetail {
+  background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+  margin-top: 10rpx;
+  font-size: 26rpx;
+  color: #334155;
+  line-height: 1.6;
+  border: 1rpx solid #bbf7d0;
+}
+.empty-tip {
+  text-align: center;
+  padding: 80rpx 0;
+  color: #94a3b8;
+  font-size: 28rpx;
+}
+.modal-footer {
+  display: flex;
+  padding: 16rpx 24rpx;
+  gap: 16rpx;
+  border-top: 1rpx solid #f1f5f9;
+  flex-shrink: 0;
+  background: #fff;
+}
+.modal-footer .btn {
+  flex: 1;
+  height: 76rpx;
+  line-height: 76rpx;
+  font-size: 30rpx;
+  font-weight: 500;
+  border-radius: 16rpx;
+}
+.modal-footer .btn-default {
+  background: #f1f5f9;
+  color: #64748b;
+}
+.modal-footer .btn[style*="07c160"] {
+  background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+  color: #fff !important;
+  border: none !important;
+}
+
+/* ========== 明细颜色 ========== */
+.detail-item .text-actual-time {
+  color: #3b82f6 !important;
+  font-weight: 600;
+}
+.detail-item .text-surplus { color: #10b981 !important; font-weight: 600; }
+.text-deficit { color: #ef4444 !important; font-weight: 600; }
+.detail-item .text-equal { color: #94a3b8 !important; }
+.detail-item .text-standard-special { color: #f59e0b !important; font-weight: 600; }
+.detail-item .text-standard-normal { color: inherit; }
+
+/* ========== 新增工时行弹窗 ========== */
+.add-time-mask {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.4);
+  z-index: 100;
+}
+.add-time-modal {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 101;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 40rpx;
+  padding-top: 310rpx;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+.add-time-card {
+  width: 100%;
+  pointer-events: auto;
+  background: #fff;
+  border-radius: 24rpx;
+  padding: 40rpx 32rpx;
+  box-shadow: 0 16rpx 48rpx rgba(0, 0, 0, 0.12);
+}
+.add-time-date {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #334155;
+  text-align: center;
+  margin-bottom: 20rpx;
+  white-space: pre-line;
+}
+.add-time-format-tip {
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border: 2rpx solid #f59e0b;
+  border-radius: 12rpx;
+  padding: 16rpx 20rpx;
+  margin-bottom: 28rpx;
+  font-size: 26rpx;
+  color: #92400e;
+  font-weight: 500;
+  text-align: center;
+}
+.add-time-input-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 8rpx;
+}
+.add-time-input-wrap {
+  flex: 1;
+  position: relative;
+}
+.add-time-input {
+  width: 100%;
+  height: 80rpx;
+  line-height: 80rpx;
+  padding: 0 72rpx 0 24rpx;
+  border: 2rpx solid #e2e8f0;
+  border-radius: 16rpx;
+  font-size: 30rpx;
+  color: #334155;
+  background: #f8fafc;
+  text-align: center;
+  box-sizing: border-box;
+}
+.add-time-input:focus {
+  border-color: #667eea;
+  background: #fff;
+}
+.add-time-clear {
+  position: absolute;
+  right: 16rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 38rpx;
+  height: 38rpx;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 28rpx;
+  line-height: 1;
+  text-align: center;
+  color: #94a3b8;
+  border: 2rpx solid #cbd5e1;
+  border-radius: 50%;
+  box-sizing: border-box;
+}
+.add-time-clear:active {
+  color: #64748b;
+  border-color: #94a3b8;
+  background: #f1f5f9;
+}
+.add-time-sep {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #64748b;
+  flex-shrink: 0;
+}
+.add-time-btns {
+  display: flex;
+  gap: 24rpx;
+  margin-top: 36rpx;
+}
+.add-time-btn {
+  flex: 1;
+  height: 80rpx;
+  line-height: 80rpx;
+  font-size: 30rpx;
+  border-radius: 16rpx;
+  border: none;
+}
+.add-time-btn.cancel {
+  background: #f1f5f9;
+  color: #64748b;
+}
+.add-time-btn.confirm {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: #fff;
+}

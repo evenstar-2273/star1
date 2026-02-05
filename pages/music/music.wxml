@@ -1,0 +1,133 @@
+<!-- <view class="container">
+  <view class="search-fixed-wrap">
+    <view class="search-box">
+      <input 
+        class="search-input" 
+        placeholder="输入歌曲名搜索" 
+        bindinput="onInputChange"
+        value="{{searchKey}}"
+        bindconfirm="searchMusic"
+        confirm-type="search"
+      />
+      <button class="search-btn" bindtap="searchMusic">搜索</button>
+    </view>
+  </view>
+
+  <view class="content-wrap">
+    <view class="section" wx:if="{{dailySong.id}}">
+      <view class="section-title">随机听</view>
+      <view class="music-list">
+        <view class="music-item" wx:key="{{dailySong.id}}">
+          <view class="music-info">
+            <text class="music-name">{{dailySong.name}}</text>
+            <text class="music-time">{{dailySong.duration || '--:--'}}</text>
+            <text class="music-singer">{{dailySong.singer}}</text>
+          </view>
+          <view class="music-actions">
+            <button 
+              class="action-btn play-btn" 
+              bindtap="playMusic" 
+              data-music="{{dailySong}}"
+            >
+              {{currentMusic.id === dailySong.id && isPlaying ? '暂停' : '播放'}}
+            </button>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty" wx:if="{{!dailySong.id && !searching && !musicList.length}}">
+      {{dailySongError || '随机听加载中...'}}
+    </view>
+
+    <view class="section" wx:if="{{musicList.length && searchingComplete}}">
+      <view class="section-title">搜索结果</view>
+      <view class="music-list">
+        <view class="music-item" wx:for="{{musicList}}" wx:key="id">
+          <view class="music-info">
+            <text class="music-name">{{item.name}}</text>
+            <text class="music-time">{{item.duration || '--:--'}}</text>
+            <text class="music-singer">{{item.singer}}</text>
+          </view>
+          <view class="music-actions">
+            <button 
+              class="action-btn play-btn" 
+              bindtap="playMusic" 
+              data-music="{{item}}"
+            >
+              {{currentMusic.id === item.id && isPlaying ? '暂停' : '播放'}}
+            </button>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="empty" wx:elif="{{!searching && searchingComplete && musicList.length === 0}}">
+      暂无搜索结果~
+    </view>
+    <view class="loading" wx:if="{{searching}}">
+      搜索中...
+    </view>
+  </view>
+
+  <view class="play-bar" wx:if="{{currentMusic.id}}">
+    <view class="play-info">
+      <text class="play-name">{{currentMusic.name}}</text>
+      <text class="play-singer">{{currentMusic.singer}}</text>
+    </view>
+    <view class="progress-wrap">
+      <text class="time-text">{{currentTimeText}}</text>
+      <slider
+        class="progress-slider"
+        value="{{currentTime}}"
+        min="0"
+        max="{{duration || 1}}"
+        step="0.5"
+        block-size="20"
+        activeColor="#3b82f6"
+        backgroundColor="#e2e8f0"
+        bindchange="onProgressChange"
+      />
+      <text class="time-text">{{durationText}}</text>
+    </view>
+    <view class="play-controls">
+      <button class="action-btn lyric-btn" bindtap="toggleLyric">歌词</button>
+      <button class="play-btn-main" bindtap="togglePlay">
+        <text class="play-btn-icon">{{isPlaying ? '⏸' : '▶'}}</text>
+      </button>
+    </view>
+  </view>
+
+  <view class="lyric-modal" wx:if="{{showLyric}}">
+    <view class="lyric-header">
+      <text class="lyric-title">{{currentMusic.name}} - {{currentMusic.singer}}</text>
+      <button class="close-btn" bindtap="toggleLyric">×</button>
+    </view>
+    <view class="lyric-container">
+      <scroll-view 
+        catchtouchmove="{{true}}"
+        class="lyric-scroll"
+        scroll-y
+        scroll-top="{{lyricScrollTop}}"
+        scroll-with-animation="{{true}}"
+        style="height: 100%;"
+      >
+        <view class="lyric-list">
+          <view 
+            class="lyric-item {{index === currentLyricIndex ? 'lyric-item-active' : ''}}"
+            wx:for="{{lyricLines}}" 
+            wx:key="index"
+            data-time="{{item.time}}"
+            data-index="{{index}}"
+            bindtap="onLyricTap"
+          >
+            {{item.content}}
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+    <view class="lyric-tip" wx:if="{{lyricLines.length === 0}}">
+      暂无歌词~
+    </view>
+  </view>
+</view> -->

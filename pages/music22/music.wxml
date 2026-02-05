@@ -1,0 +1,104 @@
+<view class="page-container">
+  <!-- 搜索栏 -->
+  <view class="search-container">
+    <view class="search-wrapper">
+      <icon class="search-icon" type="search" size="14"></icon>
+      <input class="search-input" placeholder="搜索音乐、歌手、专辑" placeholder-class="search-placeholder" bindinput="onSearchInput" bindconfirm="onSearchConfirm"></input>
+      <picker bindchange="onSourceChange" value="{{sourceIndex}}" range="{{sourceOptions}}">
+        <view class="source-select">
+          {{sourceOptions[sourceIndex]}} <text class="arrow">▼</text>
+        </view>
+      </picker>
+    </view>
+  </view>
+
+  <!-- 主要内容区域 -->
+  <view class="main-container">
+    <!-- 播放器卡片 -->
+    <view class="wx-card player-card">
+      <view class="current-song">
+        <view class="current-cover-container">
+          <image id="cover-image" class="current-cover {{isPlaying ? 'playing' : ''}}" src="{{currentSong.cover}}" mode="aspectFill"></image>
+        </view>
+        <view class="current-info">
+          <text class="song-title">{{currentSong.title}}</text>
+          <text class="song-artist">{{currentSong.artist}}</text>
+        </view>
+      </view>
+
+      <!-- 播放控制 -->
+      <view class="player-controls">
+        <button id="shuffle-btn" class="control-btn small {{isShuffled ? 'active' : ''}}" bindtap="toggleShuffle">
+          <image class="btn-icon" src="/pages/index/images/shuffle.png"></image>
+        </button>
+        <button id="prev-btn" class="control-btn small" bindtap="playPrevSong">
+          <image class="btn-icon" src="/pages/index/images/prev.png"></image>
+        </button>
+        <button id="play-btn" class="control-btn play-btn" bindtap="togglePlay">
+          <image class="btn-icon" src="{{isPlaying ? '/public/img/pause.png' : '/public/img/play.png'}}"></image>
+        </button>
+        <button id="next-btn" class="control-btn small" bindtap="playNextSong">
+          <image class="btn-icon" src="/pages/index/images/next.png"></image>
+        </button>
+        <button id="repeat-btn" class="control-btn small {{playMode === 'repeat' ? 'active' : ''}}" bindtap="toggleRepeat">
+          <image class="btn-icon" src="/pages/index/images/repeat.png"></image>
+        </button>
+      </view>
+
+      <!-- 进度条 -->
+      <view class="progress-container">
+        <view id="progress-bar" class="progress-bar" bindtap="onProgressTap">
+          <view id="progress-bar-fill" class="progress-fill" style="width: {{progress+'%'}};"></view>
+        </view>
+        <view class="time-info">
+          <text class="current-time">{{currentTime}}</text>
+          <text class="total-time">{{totalTime}}</text>
+        </view>
+      </view>
+
+      <!-- 音量控制 -->
+      <view class="volume-container">
+        <image id="mute-btn" class="volume-icon" src="{{isMuted ? '/pages/index/images/mute.png' : (volume < 0.5 ? '/pages/index/images/volume-low.png' : '/pages/index/images/volume-high.png')}}" bindtap="toggleMute"></image>
+        <slider id="volume-slider" class="volume-slider" min="0" max="1" step="0.01" value="{{volume}}" activeColor="#07c160" backgroundColor="#f0f0f0" block-color="#07c160" bindchange="onVolumeChange"></slider>
+      </view>
+
+      <!-- 播放模式 -->
+      <view class="play-mode-controls">
+        <view id="mode-sequence" class="mode-btn {{playMode === 'sequence' ? 'active' : ''}}" bindtap="setPlayMode" data-mode="sequence">
+          <image class="mode-icon" src="/pages/index/images/sequence.png"></image>
+          <text class="mode-text">顺序</text>
+        </view>
+        <view id="mode-repeat" class="mode-btn {{playMode === 'repeat' ? 'active' : ''}}" bindtap="setPlayMode" data-mode="repeat">
+          <image class="mode-icon" src="/pages/index/images/repeat.png"></image>
+          <text class="mode-text">循环</text>
+        </view>
+        <view id="mode-random" class="mode-btn {{playMode === 'random' ? 'active' : ''}}" bindtap="setPlayMode" data-mode="random">
+          <image class="mode-icon" src="/pages/index/images/random.png"></image>
+          <text class="mode-text">随机</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 歌曲列表卡片 -->
+    <view class="wx-card">
+      <view class="card-title">
+        <text>歌曲列表</text>
+        <text class="more-link" bindtap="viewMoreSongs">查看更多 ></text>
+      </view>
+      <scroll-view id="song-list" class="song-list" scroll-y="true" style="max-height: 400px;">
+        <view wx:for="{{songList}}" wx:key="id" class="song-item {{currentSongIndex === index ? 'active' : ''}}" data-index="{{index}}" bindtap="onSongTap">
+          <view class="song-index">{{index + 1}}</view>
+          <view class="song-info">
+            <text class="song-name">{{item.title}}</text>
+            <text class="song-artist">{{item.artist}}</text>
+          </view>
+          <text class="song-duration">{{item.duration}}</text>
+        </view>
+      </scroll-view>
+      <view id="status-display" class="status-display">{{statusText}}</view>
+    </view>
+  </view>
+
+  <!-- 音频播放器 -->
+  <audio id="audio-player" src="{{currentSong.url}}" poster="{{currentSong.cover}}" name="{{currentSong.title}}" author="{{currentSong.artist}}" controls="{{false}}" loop="{{false}}" hidden="{{true}}" bindtimeupdate="onTimeUpdate" bindended="onSongEnded" binderror="onAudioError" bindplay="onAudioPlay" bindpause="onAudioPause"></audio>
+</view>

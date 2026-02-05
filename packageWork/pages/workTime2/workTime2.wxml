@@ -1,0 +1,183 @@
+<!-- workTime.wxml -->
+<view class="page-container">
+  
+  <!-- S: 沉浸式顶部仪表盘 -->
+  <view class="dashboard-header">
+    <view class="top-bar">
+      <view class="user-info" wx:if="{{importUserName}}">
+        <text class="user-hello">Hello,</text>
+        <text class="user-name">{{importUserName}}</text>
+      </view>
+      <view class="user-info" wx:else>
+        <text class="user-name">工时助手</text>
+      </view>
+      <view class="header-actions">
+        <button class="top-btn clear-btn" bindtap="confirmClear">清空</button>
+        <button class="top-btn import-btn" bindtap="importExcel">📥 导入</button>
+      </view>
+    </view>
+
+    <!-- 核心结果展示 -->
+    <view class="main-stat">
+      <view class="stat-label">工时差值评估</view>
+      <view class="stat-big-value {{totalDiffType}}">
+        {{totalDiffText || '等待计算...'}}
+      </view>
+      <view class="stat-tags" wx:if="{{totalDiffSurplusHours || totalDiffText !== '未计算'}}">
+        <text class="tag tag-{{totalDiffType}}" wx:if="{{totalDiffSurplusHours}}">{{totalDiffSurplusHours}}{{totalDiffSurplusMinutes}}</text>
+      </view>
+    </view>
+
+    <!-- 次要数据栅格 -->
+    <view class="stat-grid">
+      <view class="grid-item">
+        <text class="grid-val">{{totalHours}}<text class="unit">h</text>{{totalMinutes}}<text class="unit">m</text></text>
+        <text class="grid-label">最终工时</text>
+      </view>
+      <view class="grid-divider"></view>
+      <view class="grid-item">
+        <text class="grid-val">{{totalStandardTime}}</text>
+        <text class="grid-label">标准工时</text>
+      </view>
+      <view class="grid-divider"></view>
+      <view class="grid-item">
+        <text class="grid-val warning-text">{{deductTimeStr}}</text>
+        <text class="grid-label">加班扣除</text>
+      </view>
+    </view>
+    
+    <!-- 装饰背景圆 -->
+    <view class="bg-circle c1"></view>
+    <view class="bg-circle c2"></view>
+  </view>
+  <!-- E: 沉浸式顶部仪表盘 -->
+
+  <!-- S: 工时列表区域 -->
+  <view class="list-header-row fixed-header">
+    <text class="section-title">每日打卡记录</text>
+    <view class="add-mini-btn" bindtap="onAddDayChoice">+ 添加记录</view>
+  </view>
+  <scroll-view scroll-y class="list-container" style="height: {{workDaysContainerHeightRpx}}rpx;">
+
+    <block wx:if="{{workDays.length > 0}}">
+      <view class="time-card {{index === 0 ? 'first-card' : ''}}" wx:for="{{workDays}}" wx:key="index">
+        <!-- 左侧日期 -->
+        <view class="card-left">
+          <view class="date-main">{{item._dateStr || item.label}}</view>
+          <!-- 这里的label处理建议在js里做一下拆分，这里假设label包含日期和星期 -->
+        </view>
+        
+        <!-- 中间时间胶囊 -->
+        <view class="card-center">
+          <picker mode="time" value="{{item.startTime}}" data-index="{{index}}" bindchange="onStartPickerChange">
+            <view class="time-capsule {{item.startTime==='无打卡时间'?'empty':''}}">
+              <text class="t-val">{{item.startTime}}</text>
+              <text class="t-label">上班</text>
+            </view>
+          </picker>
+          <view class="connector-line"></view>
+          <picker mode="time" value="{{item.endTime}}" data-index="{{index}}" bindchange="onEndPickerChange">
+            <view class="time-capsule {{item.endTime==='无打卡时间'?'empty':''}}">
+              <text class="t-val">{{item.endTime}}</text>
+              <text class="t-label">下班</text>
+            </view>
+          </picker>
+        </view>
+
+        <!-- 右侧删除 -->
+        <view class="card-right" data-index="{{index}}" bindtap="onDeleteWorkDay">
+          <view class="delete-btn">×</view>
+        </view>
+      </view>
+    </block>
+    
+    <view class="empty-state" wx:else>
+      <image class="empty-img" src="https://img.icons8.com/ios/100/cccccc/calendar--v1.png" mode="aspectFit"></image>
+      <text>暂无打卡数据</text>
+      <text class="sub-text">点击右上角导入或上方添加按钮</text>
+    </view>
+    
+    <!-- 底部垫高，防止被固定栏遮挡 -->
+    <view style="height: 180rpx;"></view>
+  </scroll-view>
+  <!-- E: 工时列表区域 -->
+
+  <!-- S: 底部固定操作坞 -->
+  <view class="dock-wrapper">
+    <view class="dock-blur-bg"></view>
+    <view class="dock-content">
+      <button class="dock-btn secondary" bindtap="showDetailModal">
+        <text class="icon">📊</text> 明细
+      </button>
+      <button class="dock-btn primary" bindtap="exportDetail">
+        <text class="icon">📥</text> 导出报表
+      </button>
+    </view>
+  </view>
+  <!-- E: 底部固定操作坞 -->
+
+  <!-- S: 明细弹窗 (全屏卡片风格) -->
+  <view class="modal-mask {{isDetailModalShow ? 'show' : ''}}" bindtap="hideDetailModal">
+    <view class="modal-card bottom-sheet" catchtap>
+      <view class="sheet-header">
+        <text class="sheet-title">计算明细</text>
+        <view class="sheet-close" bindtap="hideDetailModal">×</view>
+      </view>
+      <view class="sheet-actions">
+         <view class="sort-tag" bindtap="sortDetail">⇅ 时间排序</view>
+      </view>
+      <scroll-view scroll-y class="sheet-body">
+        <view class="detail-item" wx:for="{{dailyWorkTimeList}}" wx:key="index">
+          <view class="d-row-top">
+            <text class="d-date">{{item.date}}</text>
+            <text class="d-type-tag {{item.typeLabel==='工作日'?'work':'rest'}}">{{item.type}}</text>
+          </view>
+          <view class="d-time-display">
+            <view class="d-time-block">
+              <text class="lbl">打卡</text>
+              <text class="val">{{item.startTime}}-{{item.endTime}}</text>
+            </view>
+            <view class="d-arrow">→</view>
+            <view class="d-time-block highlight">
+              <text class="lbl">实际</text>
+              <text class="val">{{item.actualTime}}</text>
+            </view>
+          </view>
+          <view class="d-footer">
+            <text class="d-diff {{item.diffType}}">{{item.diffDesc}}</text>
+            <text class="d-std">标准: {{item.standardTime}}</text>
+          </view>
+          <view class="d-remark" wx:if="{{item.remark && item.remark!=='备注：有效记录，计入标准工时和差值计算'}}">{{item.remark}}</view>
+        </view>
+        <view class="summary-text-block">
+          <rich-text nodes="{{sumDetail}}"></rich-text>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+  <!-- E: 明细弹窗 -->
+
+  <!-- S: 新增工时弹窗 (居中精致卡片) -->
+  <view class="modal-mask {{showAddTimeModal ? 'show center' : ''}}" bindtap="onAddTimeModalCancel">
+    <view class="modal-card center-card" catchtap>
+      <view class="center-header">新增记录</view>
+      <view class="center-date">{{addModalDateLabel}}</view>
+      <view class="input-group">
+        <view class="input-wrapper">
+          <text class="input-label">上班</text>
+          <input class="time-input" type="number" maxlength="4" placeholder="0900" value="{{addModalStartTime}}" bindinput="onAddModalStartInput" focus="{{addModalStartFocus}}"/>
+        </view>
+        <view class="input-divider">to</view>
+        <view class="input-wrapper">
+          <text class="input-label">下班</text>
+          <input class="time-input" type="number" maxlength="4" placeholder="1800" value="{{addModalEndTime}}" bindinput="onAddModalEndInput" focus="{{addModalEndFocus}}"/>
+        </view>
+      </view>
+      <view class="center-footer">
+        <button class="c-btn cancel" bindtap="onAddTimeModalCancel">取消</button>
+        <button class="c-btn confirm" bindtap="onAddTimeModalConfirm">确认添加</button>
+      </view>
+    </view>
+  </view>
+  <!-- E: 新增工时弹窗 -->
+</view>

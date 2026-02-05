@@ -1,0 +1,211 @@
+.container {
+  padding: 20rpx;
+  background-color: #f5f5f5;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+/* 搜索区域 */
+.search-box {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  padding: 10rpx;
+  border-radius: 8rpx;
+  margin-bottom: 20rpx;
+}
+.search-input {
+  flex: 1;
+  padding: 15rpx;
+  font-size: 32rpx;
+  border: none;
+  outline: none;
+}
+.search-btn {
+  background: #07c160;
+  color: #fff;
+  border: none;
+  padding: 15rpx 30rpx;
+  border-radius: 6rpx;
+  font-size: 28rpx;
+}
+
+/* 已下载文件样式 */
+.show-downloaded-btn {
+  background: #07c160;
+  color: #fff;
+  border: none;
+  padding: 15rpx 30rpx;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+  margin-bottom: 20rpx;
+  width: 100%;
+}
+.downloaded-title {
+  font-size: 32rpx;
+  color: #333;
+  padding: 15rpx 20rpx;
+  background: #f5f5f5;
+  border-radius: 8rpx 8rpx 0 0;
+}
+.downloaded-list {
+  background: #fff;
+  border-radius: 8rpx;
+  overflow: hidden;
+  margin-bottom: 20rpx;
+}
+
+/* 音乐列表 */
+.music-list {
+  background: #fff;
+  border-radius: 8rpx;
+  overflow: hidden;
+}
+.music-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20rpx;
+  border-bottom: 1rpx solid #eee;
+}
+.music-item:last-child {
+  border-bottom: none;
+}
+.music-name {
+  font-size: 32rpx;
+  color: #333;
+  display: block;
+  margin-bottom: 8rpx;
+}
+.music-singer {
+  font-size: 26rpx;
+  color: #999;
+}
+.music-actions {
+  display: flex;
+  gap: 15rpx;
+}
+.action-btn {
+  padding: 10rpx 20rpx;
+  font-size: 26rpx;
+  border-radius: 6rpx;
+}
+.play-btn {
+  background: #1677ff;
+  color: #fff;
+  border: none;
+}
+.download-btn {
+  background: #ff9500;
+  color: #fff;
+  border: none;
+}
+
+/* 空状态/加载中 */
+.empty, .loading {
+  text-align: center;
+  padding: 50rpx;
+  font-size: 30rpx;
+  color: #999;
+}
+
+/* 歌词区域（核心样式） */
+.lyric-container {
+  background: #fff;
+  border-radius: 8rpx;
+  padding: 30rpx 20rpx;
+  margin: 20rpx 0;
+  box-shadow: 0 2rpx 10rpx rgba(0,0,0,0.05);
+}
+.lyric-header {
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+.lyric-songname {
+  font-size: 36rpx;
+  color: #333;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 10rpx;
+}
+.lyric-singer {
+  font-size: 28rpx;
+  color: #999;
+}
+.lyric-scroll {
+  font-size: 30rpx;
+  text-align: center;
+  line-height: 80rpx; /* 歌词行高，优化滚动体验 */
+}
+.lyric-line {
+  color: #666;
+  transition: all 0.3s ease;
+}
+.lyric-line.active {
+  color: #1677ff;
+  font-size: 34rpx;
+  font-weight: bold;
+  transform: scale(1.05);
+}
+.lyric-empty, .lyric-loading {
+  text-align: center;
+  padding: 50rpx 0;
+  color: #999;
+  font-size: 30rpx;
+}
+
+/* 进度条样式 */
+.progress-container {
+  display: flex;
+  align-items: center;
+  gap: 15rpx;
+  margin: 40rpx 0 30rpx;
+}
+.time {
+  font-size: 24rpx;
+  color: #999;
+  width: 120rpx;
+  text-align: center;
+}
+.progress-slider {
+  flex: 1;
+  height: 8rpx;
+}
+.progress-slider::after {
+  width: 24rpx;
+  height: 24rpx;
+  border-radius: 50%;
+  background: #1677ff;
+  box-shadow: 0 0 10rpx rgba(22,119,255,0.5);
+}
+
+/* 播放控制按钮组 */
+.control-group {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 60rpx;
+  margin-top: 20rpx;
+}
+.control-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  width: 80rpx;
+  height: 80rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.play-main-btn {
+  width: 120rpx;
+  height: 120rpx;
+}
+.control-icon {
+  width: 60rpx;
+  height: 60rpx;
+}
+.play-icon {
+  width: 100rpx;
+  height: 100rpx;
+}

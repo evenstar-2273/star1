@@ -1,0 +1,407 @@
+page {
+  box-sizing: border-box;
+  min-height: 100vh;
+  /* 背景固定在视口，PC 端有滚动条时下方也不会空白 */
+  background: linear-gradient(180deg, rgba(103, 225, 210, 1) 10%, rgba(84, 168, 255, .8) 100%);
+  background-attachment: fixed;
+  background-size: 100% 100%;
+}
+.font-30 {
+  font-size: 30rpx;
+}
+.font-28 {
+  font-size: 28rpx;
+}
+.container {
+  position: relative;
+  box-sizing: border-box;
+  padding-top: calc(180rpx + env(safe-area-inset-top));
+  padding-bottom: env(safe-area-inset-bottom);
+  color: #fff;
+  font-family: "Arial", sans-serif;
+  min-height: 100vh;
+  height: auto;
+  width: 100%;
+}
+/* 夜间模式：固定遮罩覆盖视口，不阻挡点击 */
+.night-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(40, 34, 119, 1) 46%, rgba(40, 34, 119, 0.39) 100%);
+}
+.header {
+  width: 100%;
+  /* 不设 position，让下拉菜单相对 container 定位，避免偏移 */
+}
+/* 仅包裹左上/右上图标，建立层叠使夜间模式下图标在遮罩之上 */
+.header-icons {
+  position: relative;
+  z-index: 100;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+.more_search{
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+}
+
+.nowWeater {
+  width: 100%;
+  height: 600rpx;
+  position: relative;
+  z-index: 1;
+}
+.starFixd{
+  position: fixed;
+  top: 230rpx;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1;
+}
+.ye1{
+  position: fixed;
+  top: 550rpx;
+  left: -12rpx;
+}
+.ye2{
+  position: fixed;
+  top: 330rpx;
+  right: 0rpx;
+}
+.address{
+  width: 100%;
+  text-align: center;
+}
+
+.blackText{
+  color: #29292C;
+}
+.blackText2{
+  color: #333;
+}
+.whiteText{
+  color: #fff;
+}
+.centerIcon{
+  width: 100%;
+  text-align: center;
+  margin-top: 20rpx;
+}
+.wendu{
+  text-align: center;
+  font-size: 62rpx;
+  margin-top: 24rpx;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.todayTitle{
+  margin-top: 50rpx;
+  margin-left: 48rpx;
+  font-size: 42rpx;
+  font-weight: 700;
+}
+.whiteBk{
+  background: rgba(255, 255, 255, .5);
+}
+.blackBk{
+  background: rgba(41, 34, 119, .8);
+}
+.lightText{
+  color: #39bdfa;
+}
+.nightText{
+  color: #82c2ff;
+}
+.today{
+  margin: 0 auto;
+  margin-top: 28rpx;
+  width: 660rpx;
+  padding: 8rpx 0;
+  backdrop-filter: blur(50rpx);
+  opacity: 1;
+  border-radius: 36rpx;
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.08);
+}
+
+.iconList{
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+}
+.iconItem{
+  width: 30%;
+  display: flex;
+  padding: 14rpx;
+  flex-direction: column;
+  align-items: center;
+}
+.infoTitle{
+  font-size: 28rpx;
+}
+.infoValue{
+  font-size: 32rpx;
+  margin: 12rpx 0;
+}
+.feture{
+  padding: 0 24rpx;
+  margin-top: 80rpx;
+  display: flex;
+  justify-content: space-around;
+}
+.weaterItem{
+  box-sizing: border-box;
+  padding: 20rpx;
+  width: 156rpx;
+  height: 270rpx;
+  opacity: 1;
+  border-radius: 36rpx;
+  box-shadow: 0 6rpx 20rpx rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(100rpx);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-around;
+  overflow: hidden;
+}
+.weaterItem .date{
+  font-size: 30rpx;
+}
+.nowrap{
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 菜单容器 - 关键：移除overflow，确保三角不被裁剪 */
+.menu-container {
+  position: absolute;
+  top: 180rpx;   /* 微调垂直位置，让三角更靠近图标 */
+  left: 102rpx;
+  z-index: 999;
+  /* 移除可能裁剪三角的属性，同时给三角留足空间 */
+  overflow: visible !important;
+}
+
+/* 菜单主体 - 调整定位，强化三角层级 */
+.menu {
+  position: relative;
+  border-radius: 12rpx;
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.1);
+  overflow: hidden;
+  animation: fadeIn 0.2s ease-out forwards;
+  /* 确保菜单本身层级正确 */
+  z-index: 2;
+}
+
+/* 小三角样式（核心优化：确保显示） */
+.menu::before {
+  content: "";
+  position: absolute;
+  top: -9rpx; /* 精准贴合菜单顶部 */
+  left: 25rpx; /* 调整水平位置，更靠近图标 */
+  width: 0;
+  height: 0;
+  /* 三角尺寸稍调整，更易观察 */
+  border-width: 0 9rpx 9rpx 9rpx;
+  border-style: solid;
+  /* 强制显示，优先级拉满 */
+  display: block !important;
+  z-index: 3; /* 层级高于菜单和阴影 */
+  /* 先强制设为红色（调试用，确认能看到后可改回适配色） */
+  border-color: transparent transparent red transparent;
+}
+
+/* 白天模式：三角改回白色，匹配菜单 */
+.menu-day {
+  background: #ffffff;
+  color: #333333;
+}
+.menu-day::before {
+  border-color: transparent transparent #ffffff transparent !important;
+}
+
+/* 夜间模式：三角改回深色，匹配菜单 */
+.menu-night {
+  background: #2d2d46;
+  color: #ffffff;
+}
+.menu-night::before {
+  border-color: transparent transparent #2d2d46 transparent !important;
+}
+
+/* 菜单项样式（保留原有设计） */
+.menu-item {
+  display: flex;
+  align-items: center;
+  padding: 24rpx 0rpx;
+  padding-right: 20rpx;
+  position: relative;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  transition: all 0.2s ease;
+}
+
+.menu-item::before {
+  content: "";
+  width: 4rpx;
+  height: 24rpx;
+  border-radius: 2rpx;
+  margin-right: 16rpx;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+.menu-day .menu-item::before {
+  background: #409eff;
+}
+.menu-night .menu-item::before {
+  background: #7cb305;
+}
+
+.menu-item:active {
+  background: linear-gradient(90deg, rgba(64, 158, 255, 0.05), rgba(64, 158, 255, 0.1));
+}
+.menu-night .menu-item:active {
+  background: linear-gradient(90deg, rgba(124, 179, 5, 0.1), rgba(124, 179, 5, 0.2));
+}
+.menu-item:active::before {
+  opacity: 1;
+}
+
+.menu-item:not(:last-child) {
+  border-bottom: 1px solid rgba(0, 0, 0, 0.03);
+}
+.menu-night .menu-item:not(:last-child) {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.menu-text {
+  font-size: 28rpx;
+  font-weight: 400;
+  color: inherit;
+  letter-spacing: 0.5rpx;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6rpx) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+
+/* 测试按钮样式（可选） */
+.test-btn {
+  background: #1989fa;
+  color: #fff;
+  border-radius: 8rpx;
+  padding: 20rpx 40rpx;
+}
+
+/* 密码弹窗容器 - 微调尺寸和内边距 */
+.pwd-modal-wrapper {
+  width: 560rpx; /* 缩小宽度更精致 */
+  padding: 32rpx 40rpx 40rpx;
+  background: #fff;
+  border-radius: 20rpx; /* 更大圆角更柔和 */
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  box-shadow: 0 10rpx 30rpx rgba(0, 0, 0, 0.1); /* 增加阴影提升层级 */
+}
+
+/* 弹窗标题 - 优化字体 */
+.pwd-modal-title {
+  font-size: 34rpx;
+  font-weight: 500; /* 加粗提升层级 */
+  color: #333;
+  text-align: center;
+  margin-bottom: 32rpx;
+}
+
+/* 密码输入区域 */
+.pwd-input-wrap {
+  position: relative;
+  margin-bottom: 8rpx;
+}
+
+/* 彻底隐藏真实输入框 */
+.real-pwd-input {
+  position: fixed;
+  top: -9999rpx;
+  left: -9999rpx;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  border: none;
+  outline: none;
+}
+
+/* 4个密码框 - 微调尺寸 */
+.pwd-box-list {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24rpx; /* 增加间距更透气 */
+}
+
+.pwd-box {
+  flex: 1; /* 自适应宽度，适配不同弹窗尺寸 */
+  height: 96rpx;
+  border: 2rpx solid #e5e5e5;
+  border-radius: 12rpx; /* 更大圆角 */
+  font-size: 48rpx;
+  color: #333;
+  text-align: center;
+  line-height: 96rpx;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease; /* 过渡动画更丝滑 */
+}
+
+.pwd-box.active {
+  border-color: #1989fa; /* Vant主色 */
+}
+
+/* 清空按钮容器 - 居中 */
+.pwd-modal-btn-wrap {
+  margin-top: 40rpx;
+  text-align: center;
+}
+
+/* 清空按钮 - 重点美化 */
+.clear-btn {
+  width: 320rpx; /* 增大点击区域 */
+  height: 88rpx;
+  line-height: 88rpx;
+  background: #f5f7fa; /* 浅灰底色更柔和 */
+  color: #1989fa; /* Vant主色 */
+  border-radius: 44rpx; /* 全圆角 */
+  font-size: 30rpx;
+  font-weight: 500;
+  border: none;
+  box-shadow: 0 4rpx 12rpx rgba(25, 137, 250, 0.1); /* 轻阴影 */
+  transition: all 0.2s ease; /* 交互过渡 */
+}
+
+/* 按钮hover/点击态（小程序原生支持） */
+.clear-btn::after {
+  border: none; /* 去掉默认边框 */
+}
+
+.clear-btn:active {
+  background: #e8f3ff; /* 点击加深底色 */
+  transform: scale(0.98); /* 轻微缩放反馈 */
+  box-shadow: 0 2rpx 8rpx rgba(25, 137, 250, 0.15);
+}

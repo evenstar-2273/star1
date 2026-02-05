@@ -1,0 +1,179 @@
+<view class="container">
+  <!-- 说明区域（用于动态获取高度参与工时区计算） -->
+  <view class="work-days-above">
+    <view class="rule-tip">
+      <view class="rule-line">📌 工作日无打卡记录计8小时 | 工作日扣2小时午休。</view>
+      <view class="rule-line">📌 周末/节假日：仅上班12:00-14:00扣1小时午休，否则不扣。</view>
+      <view class="rule-line">📌 所有日期≥20:30扣0.5小时 | 工时超出不足1小时部分将扣除</view>
+    </view>
+    <view class="import-btn-wrap">
+      <button class="import-btn" bindtap="importExcel" hover-class="btn-hover">
+        📤 导入Excel打卡数据
+      </button>
+    </view>
+  </view>
+
+  <view class="work-days-container" style="height: {{workDaysContainerHeightRpx}}rpx; min-height: {{workDaysContainerHeightRpx}}rpx; max-height: {{workDaysContainerHeightRpx}}rpx;">
+    <view class="work-days" wx:if="{{workDays.length > 0}}">
+      <view class="day-item" wx:for="{{workDays}}" wx:key="label">
+        <view class="day-label">{{item.label}}</view>
+        <view class="time-pickers">
+          <picker mode="time" value="{{item.startTime}}" bindchange="onStartPickerChange" data-index="{{index}}" class="time-picker">
+            <view class="picker-input">{{item.startTime || '无打卡时间'}}</view>
+          </picker>
+          <view class="separator">-</view>
+          <picker mode="time" value="{{item.endTime}}" bindchange="onEndPickerChange" data-index="{{index}}" class="time-picker">
+            <view class="picker-input">{{item.endTime || '无打卡时间'}}</view>
+          </picker>
+        </view>
+        <view class="day-delete" bindtap="onDeleteWorkDay" data-index="{{index}}" aria-label="删除">×</view>
+      </view>
+    </view>
+    <view class="work-days-empty" wx:else style="height: {{workDaysContainerHeightRpx}}rpx; min-height: {{workDaysContainerHeightRpx}}rpx;">无数据</view>
+  </view>
+
+  <view class="work-days-below">
+    <view class="add-btn-wrap">
+      <button class="add-btn" bindtap="onAddDayChoice" hover-class="btn-hover">+ 添加工时行</button>
+    </view>
+
+  <!-- 新增工时行：输入上下班时间弹窗 -->
+  <view class="add-time-mask" wx:if="{{showAddTimeModal}}" catchtap="onAddTimeModalCancel"></view>
+  <view class="add-time-modal" wx:if="{{showAddTimeModal}}">
+    <view class="add-time-card">
+      <view class="add-time-date">{{addModalDateLabel}}</view>
+      <view class="add-time-format-tip">输入4位数字，如 0830 为 08:30，1745 为 17:45</view>
+      <view class="add-time-input-row">
+        <view class="add-time-input-wrap">
+          <input
+            class="add-time-input"
+            type="digit"
+            placeholder="上班"
+            value="{{addModalStartTime}}"
+            focus="{{addModalStartFocus}}"
+            bindinput="onAddModalStartInput"
+            maxlength="4"
+          />
+          <view class="add-time-clear" catchtap="onClearAddModalStart">×</view>
+        </view>
+        <text class="add-time-sep">-</text>
+        <view class="add-time-input-wrap">
+          <input
+            class="add-time-input"
+            type="digit"
+            placeholder="下班"
+value="{{addModalEndTime}}"
+          focus="{{addModalEndFocus}}"
+          bindinput="onAddModalEndInput"
+          maxlength="4"
+          />
+          <view class="add-time-clear" catchtap="onClearAddModalEnd">×</view>
+        </view>
+      </view>
+      <view class="add-time-btns">
+        <button class="add-time-btn cancel" bindtap="onAddTimeModalCancel">取消</button>
+        <button class="add-time-btn confirm" bindtap="onAddTimeModalConfirm">确定</button>
+      </view>
+    </view>
+  </view>
+
+  <view class="overtime-info">
+    <view class="overtime-item">
+      <view class="info-label">有效打卡天数（含无打卡工作日）：</view>
+      <view class="info-value">{{validDays}} 天</view>
+    </view>
+    <view class="overtime-item">
+      <view class="info-label">工作日有效天数（计8小时标准）：</view>
+      <view class="info-value">{{workdayValidDays}} 天</view>
+    </view>
+    <view class="overtime-item">
+      <view class="info-label">法定/周末打卡天数：</view>
+      <view class="info-value">{{legalWeekendDays}} 天</view>
+    </view>
+    <view class="overtime-item">
+      <view class="info-label">≥20:30的天数（所有日期）：</view>
+      <view class="info-value">{{over830Days}} 天</view>
+    </view>
+    <view class="overtime-item">
+      <view class="info-label">超时累计扣除时长：</view>
+      <view class="info-value deduct">{{deductTimeStr}}</view>
+    </view>
+  </view>
+
+  <view class="result">
+    <view class="result-label">总工时(标准：{{totalStandardTime}})：</view>
+    <view class="result-value">{{totalHours}} 小时 {{totalMinutes}} 分钟</view>
+  </view> 
+
+  <view class="total-diff-wrap">
+    <view class="total-diff-label">扣除后总工时对比：</view>
+    <block wx:if="{{totalDiffType === 'surplus'}}">
+      <text class="total-diff-text text-surplus">{{totalDiffSurplusHours}}</text>
+      <text wx:if="{{totalDiffSurplusMinutes}}" class="total-diff-text total-diff-minutes">{{totalDiffSurplusMinutes}}</text>
+    </block>
+    <text wx:else class="total-diff-text text-{{totalDiffType}}">{{totalDiffText}}</text>
+  </view>
+
+  <view class="btn-group">
+    <button class="calc-btn" bindtap="calculateTotal" hover-class="btn-hover">计算工时</button>
+    <button class="detail-btn" bindtap="showDetailModal">查看明细</button>
+    <button class="export-btn" bindtap="exportDetail">导出明细</button>
+    <button class="clear-btn" bindtap="clearAll" hover-class="btn-hover">清空</button>
+  </view>
+  </view>
+</view>
+
+<!-- 查看明细弹窗层 -->
+<view class="modal-mask" wx:if="{{isDetailModalShow}}" bindtap="hideDetailModal"></view>
+<view class="modal-container" wx:if="{{isDetailModalShow}}">
+  <view class="modal-header">
+    <text class="modal-title">{{importUserName}}-每日工时明细</text>
+    <view class="popDetailTopIcon">
+      <button class="modal-close" bindtap="sortDetail">⇅</button>
+      <button class="modal-close" bindtap="hideDetailModal">×</button>
+    </view>
+  </view>
+  <view class="modal-content">
+    <!-- 明细列表内容 -->
+    <scroll-view class="detail-list" scroll-y>
+      <view class="detail-item" wx:for="{{dailyWorkTimeList}}" wx:key="index">
+        <view class="detail-row">日期：{{item.date}}</view>
+        <view class="detail-row">类型：{{item.typeLabel}}<text wx:if="{{item.typeSuffix}}" class="remark-bold">（{{item.typeSuffix}}）</text></view>
+        <view wx:if="{{item.startTime || item.endTime}}" class="detail-row detail-row-time">上班：{{item.startTime || '无'}}　下班：{{item.endTime || '无'}}</view>
+        <view wx:if="{{item.rawWorkTime}}" class="detail-row">当日原始工时：{{item.rawWorkTime}}</view>
+        <view wx:if="{{item.over830Tip}}" class="detail-row">
+          <text>≥20:30加班扣除：</text>
+          {{item.over830Tip.includes('-0.5')}}
+          <text wx:if="{{item.isDel30}}">（下班≥20:30，<text class="text-deficit">-0.5小时</text>）</text>
+          <text wx:else>{{item.over830Tip}}</text>
+        </view>
+        <view wx:if="{{item.restTime}}" class="detail-row">午休扣除：{{item.restTime}}</view>
+        <!-- 实际工时：原生text+WXSS样式（蓝色） -->
+        <view wx:if="{{item.actualTime}}" class="detail-row">
+          当日实际工时：<text class="text-actual-time">{{item.actualTime}}</text>
+        </view>
+        <view wx:if="{{item.standardTime}}" class="detail-row">
+          当日标准工时：<text class="text-standard-{{item.standardTimeType}}">{{item.standardTime}}</text>
+        </view>
+        <!-- 差值：根据diffType动态绑定样式 -->
+        <view wx:if="{{item.diffDesc}}" class="detail-row">
+          当日差值：<text class="text-{{item.diffType}}">{{item.diffDesc}}</text>
+        </view>
+        <view class="detail-row">{{item.remark}}</view>
+        <view class="detail-divider"></view>
+      </view>
+      <!-- 总工时明细 -->
+      <view class="sumDetail">
+        <rich-text class="detail-item-text" nodes="{{sumDetail}}" />
+      </view>
+      <!-- 空数据提示 -->
+      <view class="empty-tip" wx:if="{{dailyWorkTimeList.length === 0}}">
+        暂无工时明细数据
+      </view>
+    </scroll-view>
+  </view>
+  <view class="modal-footer">
+    <button class="btn btn-default" bindtap="hideDetailModal">关闭</button>
+    <button class="btn" style="background-color: #07c160; color: #fff;" bindtap="exportDetailToExcel">导出Excel</button>
+  </view>
+</view>

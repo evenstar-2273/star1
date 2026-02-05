@@ -1,0 +1,37 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/music/music",
+    "pages/ly/ly",
+    "pages/name/name"
+  ],
+  "subpackages": [
+    {
+      "root": "packageWork",
+      "pages": [
+        "pages/search/search", 
+        "pages/workTime/workTime",
+        "pages/workTime2/workTime2"
+      ]
+    }
+  ],
+  "window": {
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "",
+    "navigationBarBackgroundColor": "#ffffff"
+  },
+  "componentFramework": "glass-easel",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents",
+  "permission": {
+    "scope.userLocation": {
+      "desc": "你的位置信息将用于获取位置天气"
+    }
+  },
+  "requiredBackgroundModes": [
+    "audio"
+  ],
+  "requiredPrivateInfos": [
+    "getLocation"
+  ]
+}

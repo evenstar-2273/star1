@@ -1,0 +1,74 @@
+.container {
+  padding: 40rpx 30rpx;
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+.title {
+  font-size: 36rpx;
+  font-weight: bold;
+  text-align: center;
+  margin-bottom: 60rpx;
+  color: #333;
+}
+
+.input-group {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 40rpx;
+}
+
+.input-item {
+  width: 48%;
+  display: flex;
+  flex-direction: column;
+}
+
+.input-item label {
+  font-size: 28rpx;
+  color: #666;
+  margin-bottom: 10rpx;
+}
+
+.input-item input {
+  height: 80rpx;
+  border: 1px solid #ddd;
+  border-radius: 8rpx;
+  padding: 0 20rpx;
+  font-size: 28rpx;
+  background-color: #fff;
+}
+
+.btn-group {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 60rpx;
+}
+
+.btn-group button {
+  width: 48%;
+  height: 80rpx;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+}
+
+.result-group {
+  background-color: #fff;
+  padding: 30rpx;
+  border-radius: 8rpx;
+}
+
+.result-item {
+  font-size: 30rpx;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+
+.result-item:last-child {
+  margin-bottom: 0;
+}
+
+.num {
+  color: #07c160;
+  font-weight: bold;
+}

@@ -1,0 +1,25 @@
+/**app.wxss**/
+.p-20{
+  padding: 20rpx;
+  box-sizing: border-box;
+}
+.px-20{
+  padding:0 20rpx;
+  box-sizing: border-box;
+}
+.py-20{
+  padding:20rpx 0;
+  box-sizing: border-box;
+}
+.p-40{
+  padding: 40rpx;
+  box-sizing: border-box;
+}
+.px-40{
+  padding:0 40rpx;
+  box-sizing: border-box;
+}
+.py-40{
+  padding:40rpx 0;
+  box-sizing: border-box;
+}

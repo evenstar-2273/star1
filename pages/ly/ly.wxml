@@ -1,0 +1,136 @@
+<view class="container">
+  <!-- 搜索区域 -->
+  <view class="search-box">
+    <input 
+      class="search-input" 
+      placeholder="输入歌曲名搜索" 
+      bindinput="onInputChange"
+      value="{{searchKey}}"
+      confirm-type="search"
+      bindconfirm="searchMusic"
+    />
+    <button class="search-btn" bindtap="searchMusic">搜索</button>
+  </view>
+
+  <!-- 查看已下载按钮 -->
+  <button class="show-downloaded-btn" bindtap="getDownloadedFiles">查看已下载</button>
+
+  <!-- 已下载文件列表 -->
+  <view class="downloaded-list" wx:if="{{downloadedFiles.length > 0 && showDownloaded}}">
+    <view class="downloaded-title">已下载文件</view>
+    <view class="music-item" wx:for="{{downloadedFiles}}" wx:key="path">
+      <view class="music-info">
+        <text class="music-name">{{item.name || '未知音频'}}</text>
+        <text class="music-singer">本地文件</text>
+      </view>
+      <view class="music-actions">
+        <button class="action-btn play-btn" bindtap="playLocalFile" data-path="{{item.path}}" data-name="{{item.name}}">播放</button>
+        <button class="action-btn download-btn" bindtap="exportFile" data-path="{{item.path}}" data-name="{{item.name}}">导出</button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 音乐列表 -->
+  <view class="music-list" wx:if="{{musicList.length && !showDownloaded}}">
+    <view class="music-item" wx:for="{{musicList}}" wx:key="id">
+      <view class="music-info">
+        <text class="music-name">{{item.name}}</text>
+        <text class="music-singer">{{item.singer}}</text>
+      </view>
+      <view class="music-actions">
+        <button 
+          class="action-btn play-btn" 
+          bindtap="playMusic" 
+          data-music="{{item}}"
+        >
+          {{currentMusic.id === item.id && isPlaying ? '暂停' : '播放'}}
+        </button>
+        <button 
+          class="action-btn download-btn" 
+          bindtap="downloadMusic" 
+          data-url="{{item.url}}"
+          data-name="{{item.name}}"
+          data-id="{{item.id}}"
+        >
+          下载
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty" wx:elif="{{!searching && musicList.length === 0 && !showDownloaded}}">
+    暂无搜索结果~
+  </view>
+
+  <!-- 加载中 -->
+  <view class="loading" wx:if="{{searching}}">
+    搜索中...
+  </view>
+
+  <!-- 歌词滚动区域（核心） -->
+  <view class="lyric-container" wx:if="{{currentMusic.id}}">
+    <view class="lyric-header">
+      <text class="lyric-songname">{{currentMusic.name}}</text>
+      <text class="lyric-singer">{{currentMusic.singer}}</text>
+    </view>
+    <!-- 歌词滚动容器 -->
+    <scroll-view 
+      class="lyric-scroll" 
+      scroll-y 
+      scroll-into-view="{{currentLyricLine}}"
+      scroll-with-animation
+      style="height: 450rpx;"
+    >
+      <view class="lyric-empty" wx:if="{{lyricList.length === 0 && !lyricLoading}}">
+        暂无歌词
+      </view>
+      <view class="lyric-loading" wx:if="{{lyricLoading}}">
+        歌词加载中...
+      </view>
+      <view 
+        class="lyric-line {{index === currentLyricIndex ? 'active' : ''}}" 
+        id="line{{index}}"
+        wx:for="{{lyricList}}" 
+        wx:key="index"
+      >
+        {{item}}
+      </view>
+    </scroll-view>
+
+    <!-- 播放进度条（核心控件） -->
+    <view class="progress-container">
+      <text class="time current-time">{{formatTime(currentTime)}}</text>
+      <slider 
+        class="progress-slider"
+        min="0"
+        max="{{duration}}"
+        value="{{currentTime}}"
+        step="0.1"
+        activeColor="#1677ff"
+        backgroundColor="#eee"
+        bindchange="onProgressChange"
+        bindtouchstart="onProgressTouchStart"
+        bindtouchend="onProgressTouchEnd"
+      />
+      <text class="time total-time">{{formatTime(duration)}}</text>
+    </view>
+
+    <!-- 播放控制按钮组 -->
+    <view class="control-group">
+      <button class="control-btn" bindtap="prevMusic">
+        <image src="/images/prev.png" mode="widthFix" class="control-icon" />
+      </button>
+      <button class="control-btn play-main-btn" bindtap="togglePlay">
+        <image 
+          src="{{isPlaying ? '/images/pause.png' : '/images/play.png'}}" 
+          mode="widthFix" 
+          class="play-icon" 
+        />
+      </button>
+      <button class="control-btn" bindtap="nextMusic">
+        <image src="/images/next.png" mode="widthFix" class="control-icon" />
+      </button>
+    </view>
+  </view>
+</view>
